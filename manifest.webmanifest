@@ -1,0 +1,25 @@
+{
+  "name": "Percent & FX Calculator",
+  "short_name": "Percent & FX",
+  "description": "Fast percentage calculator, shopping discount tool, and offline-ready live currency converter to EUR and USD.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1120",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
