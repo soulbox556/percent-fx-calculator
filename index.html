@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Percent &amp; FX — Discount, Percentage &amp; Currency Calculator</title>
+  <meta name="description" content="Fast percentage calculator, shopping discount &amp; stacked promo tool, and offline-ready live currency converter to EUR, USD, and 35+ world currencies." />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Percent &amp; FX" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --content: #f1f4f9;
+      --border: #dfe4ee;
+      --card-border: #e8ecf4;
+      --fg: #0f172a;
+      --muted: #5a667a;
+      --placeholder: #8a96aa;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #eef2f8;
+      --secondary-fg: #1e293b;
+      --success: #15803d;
+      --success-bg: rgba(21, 128, 61, 0.1);
+      --warning: #b45309;
+      --error: #dc2626;
+      --link: #2563eb;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0b1120;
+        --card: #121b2f;
+        --content: #0e1628;
+        --border: #25324c;
+        --card-border: #1d2840;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --placeholder: #64748b;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --secondary: #1e293b;
+        --secondary-fg: #e2e8f0;
+        --success: #4ade80;
+        --success-bg: rgba(74, 222, 128, 0.14);
+        --warning: #fbbf24;
+        --error: #f87171;
+        --link: #60a5fa;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.22);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --card: #121b2f;
+      --content: #0e1628;
+      --border: #25324c;
+      --card-border: #1d2840;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --secondary: #1e293b;
+      --secondary-fg: #e2e8f0;
+      --success: #4ade80;
+      --success-bg: rgba(74, 222, 128, 0.14);
+      --warning: #fbbf24;
+      --error: #f87171;
+      --link: #60a5fa;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      background: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select { font-family: inherit; }
+    .hidden { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    details summary { list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Layout container */
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .app { padding: 24px 20px 48px; gap: 18px; }
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px; font-weight: 700;
+      letter-spacing: -0.02em; line-height: 1.2;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px; color: var(--muted); line-height: 1.2;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px; font-weight: 500;
+      color: var(--fg);
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+    .pill-btn { cursor: pointer; transition: background 0.15s, transform 0.1s; }
+    .pill-btn:hover { background: var(--secondary); }
+    .pill-btn:active { transform: scale(0.97); }
+    .dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; background: var(--warning); }
+    .dot.live { background: var(--success); }
+    .dot.cached { background: var(--primary); }
+    .dot.offline, .dot.snapshot { background: var(--warning); }
+    .hide-mobile { display: none; }
+    @media (min-width: 640px) { .hide-mobile { display: inline; } }
+    .show-mobile { display: flex; }
+    @media (min-width: 640px) { .show-mobile { display: none; } }
+
+    .mobile-status-strip {
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+      margin-top: -8px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      flex: 1 1 0;
+      min-width: 102px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px; font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+    }
+    .tab-btn:hover { color: var(--fg); background: var(--secondary); }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
+
+    /* Grid & Cards */
+    .tab-panel { display: flex; flex-direction: column; gap: 16px; }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (min-width: 768px) {
+      .split-grid { grid-template-columns: 7fr 5fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (min-width: 640px) { .card { padding: 22px; } }
+
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .card-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--fg); }
+    .card-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .eyebrow {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none; border: none; padding: 0;
+      font-size: 12px; font-weight: 600;
+      color: var(--link); cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
+    .ghost-btn {
+      background: none; border: none; padding: 0;
+      font-size: 12px; font-weight: 500;
+      color: var(--muted); cursor: pointer;
+    }
+    .ghost-btn:hover { color: var(--fg); }
+
+    /* Inputs */
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .field-row { display: flex; justify-content: space-between; align-items: center; }
+    .input-wrap { position: relative; flex: 1; min-width: 0; }
+    .prefix, .suffix {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      font-size: 15px; font-weight: 600; color: var(--muted);
+      pointer-events: none;
+    }
+    .prefix { left: 13px; }
+    .suffix { right: 13px; }
+    .input, .select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--fg);
+      padding: 10px 12px;
+      font-size: 17px; font-weight: 600;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+    .input::placeholder { color: var(--placeholder); font-weight: 400; }
+    .input.with-prefix { padding-left: 38px; }
+    .input.with-suffix { padding-right: 34px; }
+    .input.sm, .select.sm { font-size: 14px; font-weight: 600; padding: 8px 10px; border-radius: var(--radius-sm); }
+    .input.sm.with-suffix { padding-right: 24px; }
+    .select { font-size: 14px; font-weight: 600; cursor: pointer; }
+    .price-row { display: flex; gap: 8px; }
+    .price-row .select { width: 112px; flex-shrink: 0; }
+
+    /* Quick chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: none;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.14s, background 0.14s, color 0.14s;
+    }
+    .chip:hover { opacity: 0.85; }
+    .chip.active { background: var(--primary); color: var(--primary-fg); }
+
+    /* Mode pills */
+    .mode-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .mode-pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px; font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .mode-pill:hover { color: var(--fg); }
+    .mode-pill.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+    /* Extras section */
+    .extras { border-top: 1px solid var(--card-border); padding-top: 10px; }
+    .extras summary {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      cursor: pointer; padding: 4px 0; user-select: none;
+    }
+    .extras summary:hover { color: var(--fg); }
+    .extras summary svg { transition: transform 0.2s; }
+    .extras[open] summary svg { transform: rotate(180deg); }
+    .extras-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 12px; }
+    .extras-grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; padding-top: 12px; }
+    @media (min-width: 560px) { .extras-grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .stepper {
+      display: flex; align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .stepper button {
+      border: none; background: transparent;
+      color: var(--muted); font-size: 16px; font-weight: 700;
+      width: 30px; height: 34px; cursor: pointer;
+    }
+    .stepper button:hover { background: var(--secondary); color: var(--fg); }
+    .stepper input {
+      width: 100%; border: none; background: transparent;
+      text-align: center; font-size: 14px; font-weight: 700;
+      color: var(--fg); outline: none; padding: 0;
+    }
+
+    /* Results */
+    .badge {
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      background: var(--secondary); color: var(--secondary-fg);
+      white-space: nowrap;
+    }
+    .badge.savings { background: var(--success-bg); color: var(--success); }
+    .hero-num {
+      font-size: 34px; font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.1;
+      color: var(--fg);
+      word-break: break-word;
+    }
+    @media (min-width: 640px) { .hero-num { font-size: 38px; } }
+    .hero-num.success { color: var(--success); }
+    .hero-num.error { color: var(--error); }
+
+    .progress-track {
+      height: 10px; width: 100%;
+      border-radius: 999px; background: var(--secondary);
+      overflow: hidden; display: flex;
+    }
+    .progress-fill { height: 100%; transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .progress-fill.pay { background: var(--primary); }
+    .progress-fill.save { background: var(--success); }
+    .legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend strong { color: var(--fg); }
+    .legend strong.save { color: var(--success); }
+
+    .summary-lines {
+      border-top: 1px solid var(--card-border);
+      padding-top: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      font-size: 13px;
+    }
+    .summary-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .summary-line .k { color: var(--muted); }
+    .summary-line .v { font-weight: 600; color: var(--fg); text-align: right; }
+    .summary-line .v.save { color: var(--success); font-weight: 700; }
+
+    .sub-box {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mini-tile {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .mini-tile .label { font-size: 11px; color: var(--muted); }
+    .mini-tile .val { font-size: 14px; font-weight: 700; color: var(--fg); margin-top: 2px; }
+
+    .formula-text { font-family: var(--mono); font-size: 12px; color: var(--fg); word-break: break-word; }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 8px; }
+    .btn {
+      border: none; border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 12px; font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.14s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { flex: 1; background: var(--primary); color: var(--primary-fg); }
+    .btn-secondary { background: var(--secondary); color: var(--secondary-fg); }
+
+    /* FX Selector Grid */
+    .fx-pair { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: end; }
+    @media (min-width: 560px) { .fx-pair { grid-template-columns: 1fr auto 1fr; } }
+    .swap-btn {
+      width: 40px; height: 40px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--secondary); color: var(--secondary-fg);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .swap-btn:hover { background: var(--border); }
+
+    /* Reference grids & tables */
+    .ref-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .ref-grid { grid-template-columns: repeat(6, 1fr); } }
+    .ref-tile {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .ref-tile .pct { font-size: 12px; color: var(--muted); }
+    .ref-tile .val { font-size: 14px; font-weight: 700; color: var(--fg); margin-top: 2px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      text-align: left; padding: 8px 6px;
+      font-weight: 600; color: var(--muted);
+      border-bottom: 1px solid var(--card-border);
+    }
+    th.num, td.num { text-align: right; }
+    td { padding: 9px 6px; border-bottom: 1px solid var(--card-border); }
+    tr.fx-row { cursor: pointer; transition: background 0.12s; }
+    tr.fx-row:hover { background: var(--secondary); }
+    tr.fx-row:last-child td { border-bottom: none; }
+
+    /* History Drawer */
+    .history-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .history-toggle {
+      width: 100%; border: none; background: transparent;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 18px; cursor: pointer; color: var(--fg);
+      transition: background 0.14s;
+    }
+    .history-toggle:hover { background: var(--content); }
+    .history-list { max-height: 260px; overflow-y: auto; border-top: 1px solid var(--card-border); }
+    .history-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 18px; border-bottom: 1px solid var(--card-border); font-size: 12px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 18px; background: var(--content);
+      border-top: 1px solid var(--card-border); font-size: 12px;
+    }
+    .del-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px; cursor: pointer;
+    }
+    .del-btn:hover { color: var(--error); background: var(--secondary); }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+    .app-footer a { color: var(--link); text-decoration: none; }
+    .app-footer a:hover { text-decoration: underline; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: var(--fg); color: var(--bg);
+      padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 100; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @keyframes spinOnce { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin-once { animation: spinOnce 0.55s ease-out; }
+    @keyframes swapFlip { from { transform: rotate(0deg); } to { transform: rotate(180deg); } }
+    .swap-flip { animation: swapFlip 0.28s ease-out; }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">%</div>
+        <div>
+          <h1>Percent &amp; FX Calculator</h1>
+          <p>Discounts, all percentages &amp; offline-ready currency converter</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="rateStatusPill" class="pill" title="Exchange rate status">
+          <span id="statusDot" class="dot snapshot"></span>
+          <span id="statusText">Snapshot</span>
+          <span class="hide-mobile" style="color:var(--muted)">&middot;</span>
+          <span id="statusDate" class="tabular-nums hide-mobile" style="color:var(--muted)">Dec 24, 2026</span>
+        </div>
+        <button id="refreshRatesBtn" type="button" class="pill pill-btn" title="Fetch latest live exchange rates">
+          <svg id="refreshIcon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hide-mobile">Update</span>
+        </button>
+        <button id="themeToggleBtn" type="button" class="pill pill-btn" title="Switch light / dark theme" aria-label="Toggle theme">
+          <span id="themeIcon">◐</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs no-scrollbar" role="tablist" aria-label="Calculator sections">
+      <button type="button" data-tab="discount" role="tab" aria-selected="true" class="tab-btn active">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19" />
+          <circle cx="7" cy="7" r="2" /><circle cx="17" cy="17" r="2" />
+        </svg>
+        Discount
+      </button>
+      <button type="button" data-tab="percent" role="tab" aria-selected="false" class="tab-btn">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="4" y="3" width="16" height="18" rx="2" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" />
+        </svg>
+        All % Modes
+      </button>
+      <button type="button" data-tab="currency" role="tab" aria-selected="false" class="tab-btn">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+        </svg>
+        Currency FX
+      </button>
+    </nav>
+
+    <div class="mobile-status-strip show-mobile">
+      <span id="statusDateMobile">Rates updated: Dec 24, 2026</span>
+      <span id="statusSourceMobile">ECB Snapshot</span>
+    </div>
+
+    <!-- TAB 1: DISCOUNT -->
+    <section id="panel-discount" class="tab-panel">
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Store Price &amp; Discount</h2>
+            <button id="discountClearBtn" type="button" class="ghost-btn">Reset</button>
+          </div>
+
+          <div class="field">
+            <label for="discPrice">Original Price</label>
+            <div class="price-row">
+              <div class="input-wrap">
+                <span id="discCurrencySym" class="prefix">€</span>
+                <input id="discPrice" type="text" inputmode="decimal" value="120" placeholder="0.00" class="input with-prefix tabular-nums" />
+              </div>
+              <select id="discCurrency" aria-label="Price currency" class="select"></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <label for="discPct">Discount Percentage (%)</label>
+              <span id="discPctLabel" class="tabular-nums" style="font-size:12px;color:var(--muted)">25% off</span>
+            </div>
+            <div class="input-wrap">
+              <input id="discPct" type="text" inputmode="decimal" value="25" placeholder="0" class="input with-suffix tabular-nums" />
+              <span class="suffix">%</span>
+            </div>
+            <div id="discQuickChips" class="chips"></div>
+          </div>
+
+          <details id="discExtras" class="extras" open>
+            <summary>
+              <span>Extra discount, VAT / tax &amp; quantity</span>
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <div class="extras-grid-3">
+              <div class="field">
+                <label for="discExtraPct">Extra % off</label>
+                <div class="input-wrap">
+                  <input id="discExtraPct" type="text" inputmode="decimal" value="0" placeholder="0" class="input sm with-suffix tabular-nums" />
+                  <span class="suffix" style="font-size:12px;right:9px">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="discTaxPct">Tax / VAT %</label>
+                <div class="input-wrap">
+                  <input id="discTaxPct" type="text" inputmode="decimal" value="0" placeholder="0" class="input sm with-suffix tabular-nums" />
+                  <span class="suffix" style="font-size:12px;right:9px">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="discQty">Quantity</label>
+                <div class="stepper">
+                  <button type="button" id="qtyDecBtn" aria-label="Decrease quantity">−</button>
+                  <input id="discQty" type="text" inputmode="numeric" value="1" class="tabular-nums" />
+                  <button type="button" id="qtyIncBtn" aria-label="Increase quantity">+</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="eyebrow">Final Price</span>
+            <span id="discEffectiveBadge" class="badge savings tabular-nums">−25% off</span>
+          </div>
+
+          <div>
+            <div id="discFinalDisplay" class="hero-num tabular-nums">€90.00</div>
+            <div id="discPerUnitLine" class="hidden tabular-nums" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="progress-track">
+              <div id="barPay" class="progress-fill pay" style="width:75%"></div>
+              <div id="barSave" class="progress-fill save" style="width:25%"></div>
+            </div>
+            <div class="legend">
+              <span><i class="dot" style="background:var(--primary)"></i>You pay <strong id="barPayPct" class="tabular-nums">75%</strong></span>
+              <span><i class="dot" style="background:var(--success)"></i>You save <strong id="barSavePct" class="save tabular-nums">25%</strong></span>
+            </div>
+          </div>
+
+          <div class="summary-lines">
+            <div class="summary-line">
+              <span class="k">Original subtotal</span>
+              <span id="discOrigDisplay" class="v tabular-nums">€120.00</span>
+            </div>
+            <div class="summary-line">
+              <span class="k">Discount amount</span>
+              <span id="discSaveDisplay" class="v save tabular-nums">−€30.00</span>
+            </div>
+            <div id="discExtraRow" class="summary-line hidden">
+              <span class="k">Extra discount</span>
+              <span id="discExtraDisplay" class="v save tabular-nums">−€0.00</span>
+            </div>
+            <div id="discTaxRow" class="summary-line hidden">
+              <span class="k">Tax / VAT added</span>
+              <span id="discTaxDisplay" class="v tabular-nums">+€0.00</span>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div class="card-head">
+              <span style="font-size:12px;font-weight:600;color:var(--muted)">Final price in other currencies</span>
+              <button type="button" id="sendDiscToFxBtn" class="link-btn">Open FX &rarr;</button>
+            </div>
+            <div id="discFxStrip" class="mini-grid"></div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="saveDiscHistoryBtn" class="btn btn-primary">+ Save to Log</button>
+            <button type="button" id="copyDiscResultBtn" class="btn btn-secondary">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ALL % MODES -->
+    <section id="panel-percent" class="tab-panel hidden">
+      <div id="pctModePills" class="mode-pills no-scrollbar"></div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div>
+            <h2 id="pctModeTitle" class="card-title">Percentage of a Number</h2>
+            <p id="pctModeDesc" class="card-sub">Find out what a given percentage of a number equals.</p>
+          </div>
+          <div id="pctModeInputs" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+
+        <div class="card">
+          <span class="eyebrow">Result</span>
+          <div id="pctMainResult" class="hero-num tabular-nums">36</div>
+          <div id="pctSecondaryResult" class="tabular-nums" style="font-size:13px;color:var(--muted)"></div>
+          <div class="sub-box">
+            <span style="font-size:11px;font-weight:600;color:var(--muted)">How it's calculated</span>
+            <div id="pctFormulaText" class="formula-text">240 &times; (15 &divide; 100) = 36</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="savePctHistoryBtn" class="btn btn-primary">+ Save to Log</button>
+            <button type="button" id="sendPctToFxBtn" class="btn btn-secondary">Convert FX</button>
+            <button type="button" id="copyPctResultBtn" class="btn btn-secondary">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="eyebrow">Quick Percentage Breakdown</span>
+          <span id="pctRefBaseLabel" class="tabular-nums" style="font-size:12px;color:var(--muted)">Based on 240</span>
+        </div>
+        <div id="pctRefGrid" class="ref-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CURRENCY FX -->
+    <section id="panel-currency" class="tab-panel hidden">
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Fast Currency Converter</h2>
+            <div class="chips">
+              <button type="button" data-target="EUR" class="chip fx-quick-btn">&rarr; EUR</button>
+              <button type="button" data-target="USD" class="chip fx-quick-btn">&rarr; USD</button>
+              <button type="button" data-target="TRY" class="chip fx-quick-btn">&rarr; TRY</button>
+              <button type="button" data-target="GBP" class="chip fx-quick-btn">&rarr; GBP</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fxAmount">Amount</label>
+            <div class="input-wrap">
+              <span id="fxFromSym" class="prefix">₺</span>
+              <input id="fxAmount" type="text" inputmode="decimal" value="1000" placeholder="0.00" class="input with-prefix tabular-nums" />
+            </div>
+            <div class="chips">
+              <button type="button" data-amt="10" class="chip fx-amt-chip tabular-nums">10</button>
+              <button type="button" data-amt="50" class="chip fx-amt-chip tabular-nums">50</button>
+              <button type="button" data-amt="100" class="chip fx-amt-chip tabular-nums">100</button>
+              <button type="button" data-amt="500" class="chip fx-amt-chip tabular-nums">500</button>
+              <button type="button" data-amt="1000" class="chip fx-amt-chip tabular-nums">1,000</button>
+              <button type="button" data-amt="5000" class="chip fx-amt-chip tabular-nums">5,000</button>
+            </div>
+          </div>
+
+          <div class="fx-pair">
+            <div class="field">
+              <label for="fxFrom">From</label>
+              <select id="fxFrom" class="select"></select>
+            </div>
+            <button type="button" id="fxSwapBtn" class="swap-btn" title="Swap currencies" aria-label="Swap currencies">
+              <svg id="fxSwapIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+              </svg>
+            </button>
+            <div class="field">
+              <label for="fxTo">To</label>
+              <select id="fxTo" class="select"></select>
+            </div>
+          </div>
+
+          <details class="extras">
+            <summary>
+              <span>Optional: store discount % or manual exchange rate</span>
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <div class="extras-grid-2">
+              <div class="field">
+                <label for="fxDiscPct">Apply Discount (%) before converting</label>
+                <div class="input-wrap">
+                  <input id="fxDiscPct" type="text" inputmode="decimal" value="0" placeholder="0" class="input sm with-suffix tabular-nums" />
+                  <span class="suffix" style="font-size:12px;right:9px">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="fxCustomRate">Custom rate (1 <span id="customFromCode">TRY</span> = ? <span id="customToCode">EUR</span>)</label>
+                <div style="display:flex;gap:6px">
+                  <input id="fxCustomRate" type="text" inputmode="decimal" placeholder="Auto rate" class="input sm tabular-nums" />
+                  <button type="button" id="fxClearCustomBtn" class="btn btn-secondary">Auto</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="eyebrow">Converted Amount</span>
+            <span id="fxModeBadge" class="badge">Saved Rate</span>
+          </div>
+
+          <div>
+            <div id="fxResultDisplay" class="hero-num tabular-nums">€18.12</div>
+            <div id="fxSubLine" class="tabular-nums" style="font-size:12px;color:var(--muted);margin-top:4px">1,000.00 TRY &rarr; EUR</div>
+          </div>
+
+          <div class="summary-lines" style="font-size:12px">
+            <div class="summary-line">
+              <span class="k">Exchange rate</span>
+              <span id="fxUnitRate" class="v tabular-nums">1 TRY = 0.01812 EUR</span>
+            </div>
+            <div class="summary-line">
+              <span class="k">Inverse rate</span>
+              <span id="fxInvRate" class="v tabular-nums">1 EUR = 55.1905 TRY</span>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <span style="font-size:12px;font-weight:600;color:var(--muted)">Instant Cross-Check</span>
+            <div id="fxCrossGrid" class="mini-grid"></div>
+          </div>
+
+          <div class="sub-box" style="background:var(--bg);font-size:12px;gap:6px">
+            <div class="summary-line">
+              <span class="k">Rate source</span>
+              <span id="fxSourceLabel" class="v">ECB Snapshot</span>
+            </div>
+            <div class="summary-line">
+              <span class="k">Last updated</span>
+              <span id="fxUpdatedLabel" class="v tabular-nums">Dec 24, 2026</span>
+            </div>
+            <div id="fxNoticeMsg" style="color:var(--muted);padding-top:4px;line-height:1.45">
+              Rates are saved locally on this device so conversions keep working offline using the last update.
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="saveFxHistoryBtn" class="btn btn-primary">+ Save to Log</button>
+            <button type="button" id="copyFxResultBtn" class="btn btn-secondary">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Live / Cached Rates Table</h3>
+            <p class="card-sub">Tap any currency to convert into it immediately</p>
+          </div>
+          <input id="fxTableSearch" type="text" placeholder="Filter (e.g. TRY, USD, Lek)..." class="input sm" style="max-width:240px;font-weight:400" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Currency</th>
+                <th class="num">1 EUR =</th>
+                <th class="num">1 USD =</th>
+                <th class="num hide-mobile">100 Unit &rarr; EUR</th>
+              </tr>
+            </thead>
+            <tbody id="fxRatesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY LOG -->
+    <section class="history-card">
+      <button type="button" id="historyToggleBtn" class="history-toggle">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="eyebrow">Saved Calculations</span>
+          <span id="historyCountBadge" class="badge tabular-nums">0</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span id="historySummaryInline" class="hide-mobile tabular-nums" style="font-size:12px;color:var(--muted)"></span>
+          <svg id="historyChevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="transition:transform 0.2s;color:var(--muted)">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </button>
+      <div id="historyDrawer" class="hidden">
+        <div id="historyList" class="history-list"></div>
+        <div id="historyFooter" class="history-footer hidden">
+          <span id="historyTotalsText" class="tabular-nums" style="color:var(--muted)"></span>
+          <button type="button" id="clearHistoryBtn" class="link-btn" style="color:var(--error)">Clear all</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      Offline-ready PWA &middot; Live rates via
+      <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a> /
+      <a href="https://frankfurter.dev" target="_blank" rel="noopener">Frankfurter (ECB)</a>
+      &middot; Supports dot &amp; comma decimals
+    </footer>
+  </div>
+
+  <div id="toast" class="toast">Copied</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CURRENCIES = [
+        { code: 'EUR', name: 'Euro', symbol: '€', flag: '🇪🇺', decimals: 2, popular: true },
+        { code: 'USD', name: 'US Dollar', symbol: '$', flag: '🇺🇸', decimals: 2, popular: true },
+        { code: 'TRY', name: 'Turkish Lira', symbol: '₺', flag: '🇹🇷', decimals: 2, popular: true },
+        { code: 'GBP', name: 'British Pound', symbol: '£', flag: '🇬🇧', decimals: 2, popular: true },
+        { code: 'CHF', name: 'Swiss Franc', symbol: 'CHF ', flag: '🇨🇭', decimals: 2, popular: true },
+        { code: 'ALL', name: 'Albanian Lek', symbol: 'L', flag: '🇦🇱', decimals: 2, popular: true },
+        { code: 'RSD', name: 'Serbian Dinar', symbol: 'din ', flag: '🇷🇸', decimals: 2, popular: true },
+        { code: 'MKD', name: 'Macedonian Denar', symbol: 'ден ', flag: '🇲🇰', decimals: 2, popular: true },
+        { code: 'BAM', name: 'Bosnia Mark', symbol: 'KM ', flag: '🇧🇦', decimals: 2, popular: false },
+        { code: 'JPY', name: 'Japanese Yen', symbol: '¥', flag: '🇯🇵', decimals: 0, popular: false },
+        { code: 'CAD', name: 'Canadian Dollar', symbol: 'C$', flag: '🇨🇦', decimals: 2, popular: false },
+        { code: 'AUD', name: 'Australian Dollar', symbol: 'A$', flag: '🇦🇺', decimals: 2, popular: false },
+        { code: 'SEK', name: 'Swedish Krona', symbol: 'kr ', flag: '🇸🇪', decimals: 2, popular: false },
+        { code: 'NOK', name: 'Norwegian Krone', symbol: 'kr ', flag: '🇳🇴', decimals: 2, popular: false },
+        { code: 'DKK', name: 'Danish Krone', symbol: 'kr ', flag: '🇩🇰', decimals: 2, popular: false },
+        { code: 'PLN', name: 'Polish Zloty', symbol: 'zł', flag: '🇵🇱', decimals: 2, popular: false },
+        { code: 'CZK', name: 'Czech Koruna', symbol: 'Kč ', flag: '🇨🇿', decimals: 2, popular: false },
+        { code: 'HUF', name: 'Hungarian Forint', symbol: 'Ft ', flag: '🇭🇺', decimals: 0, popular: false },
+        { code: 'RON', name: 'Romanian Leu', symbol: 'lei ', flag: '🇷🇴', decimals: 2, popular: false },
+        { code: 'AED', name: 'UAE Dirham', symbol: 'د.إ ', flag: '🇦🇪', decimals: 2, popular: false },
+        { code: 'SAR', name: 'Saudi Riyal', symbol: '﷼ ', flag: '🇸🇦', decimals: 2, popular: false },
+        { code: 'CNY', name: 'Chinese Yuan', symbol: '¥', flag: '🇨🇳', decimals: 2, popular: false },
+        { code: 'INR', name: 'Indian Rupee', symbol: '₹', flag: '🇮🇳', decimals: 2, popular: false },
+        { code: 'KRW', name: 'South Korean Won', symbol: '₩', flag: '🇰🇷', decimals: 0, popular: false },
+        { code: 'BRL', name: 'Brazilian Real', symbol: 'R$', flag: '🇧🇷', decimals: 2, popular: false },
+        { code: 'MXN', name: 'Mexican Peso', symbol: 'MX$', flag: '🇲🇽', decimals: 2, popular: false },
+        { code: 'SGD', name: 'Singapore Dollar', symbol: 'S$', flag: '🇸🇬', decimals: 2, popular: false },
+        { code: 'HKD', name: 'Hong Kong Dollar', symbol: 'HK$', flag: '🇭🇰', decimals: 2, popular: false },
+        { code: 'NZD', name: 'New Zealand Dollar', symbol: 'NZ$', flag: '🇳🇿', decimals: 2, popular: false },
+        { code: 'ZAR', name: 'South African Rand', symbol: 'R ', flag: '🇿🇦', decimals: 2, popular: false },
+        { code: 'THB', name: 'Thai Baht', symbol: '฿', flag: '🇹🇭', decimals: 2, popular: false },
+        { code: 'MYR', name: 'Malaysian Ringgit', symbol: 'RM ', flag: '🇲🇾', decimals: 2, popular: false },
+        { code: 'IDR', name: 'Indonesian Rupiah', symbol: 'Rp ', flag: '🇮🇩', decimals: 0, popular: false },
+        { code: 'PHP', name: 'Philippine Peso', symbol: '₱', flag: '🇵🇭', decimals: 2, popular: false },
+        { code: 'ISK', name: 'Icelandic Krona', symbol: 'kr ', flag: '🇮🇸', decimals: 0, popular: false },
+      ];
+
+      const CURRENCY_MAP = Object.fromEntries(CURRENCIES.map(c => [c.code, c]));
+
+      const DEFAULT_RATES = {
+        EUR: 1, USD: 1.0695, GBP: 0.8370, CHF: 0.9187, TRY: 55.1905,
+        ALL: 89.525, RSD: 117.779, MKD: 61.397, BAM: 1.95583, JPY: 173.21,
+        CAD: 1.5362, AUD: 1.6412, SEK: 11.2225, NOK: 10.677, DKK: 7.4748,
+        PLN: 4.4243, CZK: 24.493, HUF: 369.48, RON: 5.342, AED: 3.9291,
+        SAR: 4.015, CNY: 7.1433, INR: 100.6625, KRW: 1430.79, BRL: 6.0418,
+        MXN: 21.2791, SGD: 1.4007, HKD: 8.4807, NZD: 2.0041, ZAR: 18.7806,
+        THB: 36.612, MYR: 4.5132, IDR: 19926.61, PHP: 69.396, ISK: 137.0,
+      };
+
+      const STORAGE_KEYS = {
+        rates: 'percent_fx_rates_v1',
+        history: 'percent_fx_history_v1',
+        prefs: 'percent_fx_prefs_v1',
+        theme: 'percent_fx_theme_v1',
+      };
+
+      const QUICK_DISCOUNTS = [5, 10, 15, 20, 25, 30, 40, 50, 70];
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch { return fallback; }
+      }
+      function saveJSON(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+      }
+
+      function parseNum(str) {
+        if (str === null || str === undefined) return NaN;
+        let s = String(str).trim().replace(/\s+/g, '');
+        if (!s) return NaN;
+        const lastComma = s.lastIndexOf(',');
+        const lastDot = s.lastIndexOf('.');
+        if (lastComma > -1 && lastDot > -1) {
+          s = lastComma > lastDot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+        } else if (lastComma > -1) {
+          s = s.replace(',', '.');
+        }
+        const n = Number(s);
+        return Number.isFinite(n) ? n : NaN;
+      }
+
+      function fmtMoney(val, code) {
+        if (!Number.isFinite(val)) return '—';
+        const meta = CURRENCY_MAP[code] || { symbol: '', decimals: 2 };
+        const formatted = Math.abs(val).toLocaleString('en-US', {
+          minimumFractionDigits: meta.decimals,
+          maximumFractionDigits: meta.decimals,
+        });
+        return `${val < 0 ? '−' : ''}${meta.symbol}${formatted}`;
+      }
+
+      function fmtNum(val, maxDec = 2) {
+        if (!Number.isFinite(val)) return '—';
+        return val.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: maxDec });
+      }
+
+      function fmtRate(rate) {
+        if (!Number.isFinite(rate) || rate === 0) return '—';
+        if (rate >= 100) return rate.toFixed(2);
+        if (rate >= 1) return rate.toFixed(4);
+        if (rate >= 0.01) return rate.toFixed(5);
+        return rate.toFixed(6);
+      }
+
+      function fmtDateNice(iso) {
+        try {
+          const d = new Date(iso);
+          return isNaN(d.getTime()) ? 'Dec 24, 2026' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        } catch { return 'Dec 24, 2026'; }
+      }
+
+      function fmtDateTimeNice(iso) {
+        try {
+          const d = new Date(iso);
+          return isNaN(d.getTime()) ? 'Dec 24, 2026' : d.toLocaleString('en-US', {
+            month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          });
+        } catch { return 'Dec 24, 2026'; }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
+        } else fallbackCopy(text);
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Copied to clipboard'); } catch { showToast('Could not copy'); }
+        document.body.removeChild(ta);
+      }
+
+      // Theme toggle
+      function applyTheme(mode) {
+        const root = document.documentElement;
+        const icon = document.getElementById('themeIcon');
+        if (mode === 'light' || mode === 'dark') {
+          root.setAttribute('data-theme', mode);
+          icon.textContent = mode === 'dark' ? '☾' : '☀';
+        } else {
+          root.removeAttribute('data-theme');
+          icon.textContent = '◐';
+        }
+      }
+      let currentTheme = loadJSON(STORAGE_KEYS.theme, 'auto');
+      applyTheme(currentTheme);
+
+      const savedRates = loadJSON(STORAGE_KEYS.rates, null);
+      const savedPrefs = loadJSON(STORAGE_KEYS.prefs, {});
+      let historyItems = loadJSON(STORAGE_KEYS.history, []);
+
+      const state = {
+        activeTab: 'discount',
+        rates: savedRates?.rates ? { ...DEFAULT_RATES, ...savedRates.rates } : { ...DEFAULT_RATES },
+        ratesUpdatedAt: savedRates?.updatedAt || '2026-12-24T15:00:00Z',
+        ratesSource: savedRates?.source || 'ECB Reference Snapshot',
+        rateStatus: savedRates?.updatedAt ? 'cached' : 'snapshot',
+        discCurrency: savedPrefs.discCurrency || 'EUR',
+        fxFrom: savedPrefs.fxFrom || 'TRY',
+        fxTo: savedPrefs.fxTo || 'EUR',
+        pctMode: 'of',
+        lastDiscFinal: 90,
+        lastPctResult: 36,
+        lastFxOutputText: '',
+        lastDiscOutputText: '',
+        lastPctOutputText: '',
+        historyOpen: false,
+      };
+
+      function savePrefs() {
+        saveJSON(STORAGE_KEYS.prefs, { discCurrency: state.discCurrency, fxFrom: state.fxFrom, fxTo: state.fxTo });
+      }
+
+      function convertAmount(amount, fromCode, toCode) {
+        if (!Number.isFinite(amount)) return NaN;
+        if (fromCode === toCode) return amount;
+        const rFrom = state.rates[fromCode];
+        const rTo = state.rates[toCode];
+        if (!rFrom || !rTo) return NaN;
+        return (amount / rFrom) * rTo;
+      }
+
+      async function fetchWithTimeout(url, timeoutMs = 4500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      }
+
+      async function refreshLiveRates(isManual = false) {
+        const icon = document.getElementById('refreshIcon');
+        icon.classList.remove('spin-once');
+        void icon.offsetWidth;
+        icon.classList.add('spin-once');
+
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          state.rateStatus = loadJSON(STORAGE_KEYS.rates, null) ? 'offline' : 'snapshot';
+          updateRateStatusUI('You are offline. Using the last saved exchange rates.');
+          if (isManual) showToast('Offline — using saved rates');
+          return;
+        }
+
+        const providers = [
+          {
+            name: 'open.er-api.com',
+            url: 'https://open.er-api.com/v6/latest/EUR',
+            parse: (d) => (d && d.result === 'success' && d.rates) ? {
+              rates: d.rates,
+              date: d.time_last_update_utc ? new Date(d.time_last_update_utc).toISOString() : new Date().toISOString()
+            } : null
+          },
+          {
+            name: 'frankfurter.dev (ECB)',
+            url: 'https://api.frankfurter.dev/v1/latest?base=EUR',
+            parse: (d) => (d && d.rates) ? {
+              rates: { EUR: 1, ...d.rates },
+              date: d.date ? `${d.date}T16:00:00Z` : new Date().toISOString()
+            } : null
+          },
+          {
+            name: 'frankfurter.app (ECB)',
+            url: 'https://api.frankfurter.app/latest?from=EUR',
+            parse: (d) => (d && d.rates) ? {
+              rates: { EUR: 1, ...d.rates },
+              date: d.date ? `${d.date}T16:00:00Z` : new Date().toISOString()
+            } : null
+          }
+        ];
+
+        for (const p of providers) {
+          try {
+            const raw = await fetchWithTimeout(p.url, 4500);
+            const parsed = p.parse(raw);
+            if (parsed && parsed.rates && parsed.rates.USD) {
+              const merged = { ...state.rates };
+              for (const c of CURRENCIES) {
+                const v = parsed.rates[c.code];
+                if (typeof v === 'number' && Number.isFinite(v) && v > 0) merged[c.code] = v;
+              }
+              merged.EUR = 1;
+              state.rates = merged;
+              state.ratesUpdatedAt = parsed.date;
+              state.ratesSource = p.name;
+              state.rateStatus = 'live';
+              saveJSON(STORAGE_KEYS.rates, { rates: state.rates, updatedAt: state.ratesUpdatedAt, source: state.ratesSource });
+              updateRateStatusUI('Live exchange rates updated and saved locally for offline use.');
+              recalcAll();
+              if (isManual) showToast(`Rates updated (${p.name})`);
+              return;
+            }
+          } catch {}
+        }
+
+        state.rateStatus = loadJSON(STORAGE_KEYS.rates, null) ? 'offline' : 'snapshot';
+        updateRateStatusUI('Could not reach live rate servers. Converting with the last saved rates.');
+        if (isManual) showToast('Offline — kept last updated rates');
+      }
+
+      function updateRateStatusUI(customNotice) {
+        const dot = document.getElementById('statusDot');
+        const txt = document.getElementById('statusText');
+        const shortDate = fmtDateNice(state.ratesUpdatedAt);
+        const fullDate = fmtDateTimeNice(state.ratesUpdatedAt);
+
+        dot.className = `dot ${state.rateStatus}`;
+        txt.textContent =
+          state.rateStatus === 'live' ? 'Live' :
+          state.rateStatus === 'cached' ? 'Saved' :
+          state.rateStatus === 'offline' ? 'Offline' : 'Snapshot';
+
+        document.getElementById('statusDate').textContent = shortDate;
+        document.getElementById('statusDateMobile').textContent = `Rates updated: ${shortDate}`;
+        document.getElementById('statusSourceMobile').textContent = state.ratesSource;
+        document.getElementById('fxSourceLabel').textContent = state.ratesSource;
+        document.getElementById('fxUpdatedLabel').textContent = state.rateStatus === 'live' ? fullDate : shortDate;
+        if (customNotice) document.getElementById('fxNoticeMsg').textContent = customNotice;
+      }
+
+      function buildCurrencyOptionsHTML() {
+        const popular = CURRENCIES.filter(c => c.popular);
+        const others = CURRENCIES.filter(c => !c.popular);
+        const opt = c => `<option value="${c.code}">${c.flag} ${c.code} — ${c.name}</option>`;
+        return `<optgroup label="Popular &amp; Regional">${popular.map(opt).join('')}</optgroup>` +
+               `<optgroup label="More Currencies">${others.map(opt).join('')}</optgroup>`;
+      }
+
+      function populateSelects() {
+        const html = buildCurrencyOptionsHTML();
+        ['discCurrency', 'fxFrom', 'fxTo'].forEach(id => document.getElementById(id).innerHTML = html);
+        document.getElementById('discCurrency').value = state.discCurrency;
+        document.getElementById('fxFrom').value = state.fxFrom;
+        document.getElementById('fxTo').value = state.fxTo;
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.classList.toggle('active', active);
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `panel-${tab}`));
+        if (tab === 'currency') renderRatesTable();
+      }
+
+      function renderQuickChips() {
+        document.getElementById('discQuickChips').innerHTML = QUICK_DISCOUNTS.map(p =>
+          `<button type="button" data-pct="${p}" class="chip disc-chip tabular-nums">−${p}%</button>`
+        ).join('');
+      }
+
+      function calcDiscount() {
+        const price = Math.max(0, parseNum(document.getElementById('discPrice').value) || 0);
+        const pct = Math.min(100, Math.max(0, parseNum(document.getElementById('discPct').value) || 0));
+        const extraPct = Math.min(100, Math.max(0, parseNum(document.getElementById('discExtraPct').value) || 0));
+        const taxPct = Math.max(0, parseNum(document.getElementById('discTaxPct').value) || 0);
+        const qty = Math.max(1, Math.floor(parseNum(document.getElementById('discQty').value) || 1));
+        const code = state.discCurrency;
+        const meta = CURRENCY_MAP[code] || CURRENCY_MAP.EUR;
+
+        document.getElementById('discCurrencySym').textContent = meta.symbol.trim();
+        document.getElementById('discPctLabel').textContent = extraPct > 0 ? `${pct}% + extra ${extraPct}% off` : `${pct}% off`;
+        document.querySelectorAll('.disc-chip').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.pct) === pct));
+
+        const origSub = price * qty;
+        const disc1 = origSub * (pct / 100);
+        const after1 = origSub - disc1;
+        const disc2 = after1 * (extraPct / 100);
+        const after2 = after1 - disc2;
+        const totalSavings = disc1 + disc2;
+        const effectivePct = origSub > 0 ? (totalSavings / origSub) * 100 : 0;
+        const taxAmt = after2 * (taxPct / 100);
+        const finalTotal = after2 + taxAmt;
+        const perUnit = finalTotal / qty;
+
+        state.lastDiscFinal = finalTotal;
+        document.getElementById('discFinalDisplay').textContent = fmtMoney(finalTotal, code);
+        document.getElementById('discEffectiveBadge').textContent = `−${fmtNum(effectivePct, 1)}% off`;
+
+        const perUnitEl = document.getElementById('discPerUnitLine');
+        if (qty > 1) {
+          perUnitEl.textContent = `${fmtMoney(perUnit, code)} per item × ${qty} items`;
+          perUnitEl.classList.remove('hidden');
+        } else perUnitEl.classList.add('hidden');
+
+        const saveBarPct = origSub > 0 ? Math.min(100, Math.max(0, (totalSavings / origSub) * 100)) : 0;
+        const payBarPct = 100 - saveBarPct;
+        document.getElementById('barPay').style.width = `${payBarPct.toFixed(1)}%`;
+        document.getElementById('barSave').style.width = `${saveBarPct.toFixed(1)}%`;
+        document.getElementById('barPayPct').textContent = `${fmtNum(payBarPct, 1)}%`;
+        document.getElementById('barSavePct').textContent = `${fmtNum(saveBarPct, 1)}%`;
+
+        document.getElementById('discOrigDisplay').textContent = fmtMoney(origSub, code);
+        document.getElementById('discSaveDisplay').textContent = `−${fmtMoney(totalSavings, code)}`;
+
+        const extraRow = document.getElementById('discExtraRow');
+        if (extraPct > 0) {
+          document.getElementById('discExtraDisplay').textContent = `−${fmtMoney(disc2, code)} (${extraPct}%)`;
+          extraRow.classList.remove('hidden');
+        } else extraRow.classList.add('hidden');
+
+        const taxRow = document.getElementById('discTaxRow');
+        if (taxPct > 0) {
+          document.getElementById('discTaxDisplay').textContent = `+${fmtMoney(taxAmt, code)} (${taxPct}%)`;
+          taxRow.classList.remove('hidden');
+        } else taxRow.classList.add('hidden');
+
+        const targets = ['EUR', 'USD', 'TRY', 'GBP'].filter(c => c !== code).slice(0, 2);
+        document.getElementById('discFxStrip').innerHTML = targets.map(t => {
+          const tMeta = CURRENCY_MAP[t];
+          return `<div class="mini-tile"><div class="label">${tMeta.flag} ${t}</div><div class="val tabular-nums">${fmtMoney(convertAmount(finalTotal, code, t), t)}</div></div>`;
+        }).join('');
+
+        state.lastDiscOutputText = `Final: ${fmtMoney(finalTotal, code)} (Saved ${fmtMoney(totalSavings, code)}, ${fmtNum(effectivePct, 1)}% off ${fmtMoney(origSub, code)})`;
+      }
+
+      const PCT_MODES = [
+        {
+          id: 'of', short: 'X% of Y', title: 'Percentage of a Number',
+          desc: 'Find out what a given percentage of a number equals.',
+          fields: [
+            { id: 'a', label: 'Percentage (%)', val: '15', suffix: '%' },
+            { id: 'b', label: 'Of Value', val: '240', suffix: '' },
+          ],
+          compute: (a, b) => {
+            const res = (a / 100) * b;
+            return { main: fmtNum(res, 4), raw: res, sub: `${fmtNum(a, 2)}% of ${fmtNum(b, 2)}`, formula: `${fmtNum(b)} × (${fmtNum(a)} ÷ 100) = ${fmtNum(res, 4)}`, refBase: b };
+          }
+        },
+        {
+          id: 'whatPct', short: 'X is what %', title: 'What Percentage is X of Y?',
+          desc: 'Find what portion one value is relative to a total.',
+          fields: [
+            { id: 'a', label: 'Part Value (X)', val: '45', suffix: '' },
+            { id: 'b', label: 'Total Value (Y)', val: '180', suffix: '' },
+          ],
+          compute: (a, b) => {
+            if (b === 0) return { main: '—', raw: 0, sub: 'Total cannot be zero', formula: 'Division by zero', refBase: 100 };
+            const res = (a / b) * 100;
+            return { main: `${fmtNum(res, 2)}%`, raw: res, sub: `${fmtNum(a)} is ${fmtNum(res, 2)}% of ${fmtNum(b)}`, formula: `(${fmtNum(a)} ÷ ${fmtNum(b)}) × 100 = ${fmtNum(res, 2)}%`, refBase: b };
+          }
+        },
+        {
+          id: 'change', short: '% Change', title: 'Percentage Increase or Decrease',
+          desc: 'Compare an old price or value against a new one.',
+          fields: [
+            { id: 'a', label: 'From (Old Value)', val: '80', suffix: '' },
+            { id: 'b', label: 'To (New Value)', val: '100', suffix: '' },
+          ],
+          compute: (a, b) => {
+            if (a === 0) return { main: '—', raw: 0, sub: 'Initial value cannot be zero', formula: 'Division by zero', refBase: b };
+            const diff = b - a;
+            const res = (diff / Math.abs(a)) * 100;
+            const sign = diff > 0 ? '+' : '';
+            const dir = diff > 0 ? 'increase' : diff < 0 ? 'decrease' : 'no change';
+            return { main: `${sign}${fmtNum(res, 2)}%`, raw: Math.abs(diff), sub: `Difference: ${sign}${fmtNum(diff, 2)} (${dir})`, formula: `((${fmtNum(b)} − ${fmtNum(a)}) ÷ ${fmtNum(Math.abs(a))}) × 100 = ${sign}${fmtNum(res, 2)}%`, refBase: a, tone: diff > 0 ? 'success' : diff < 0 ? 'error' : '' };
+          }
+        },
+        {
+          id: 'addSub', short: '+ / − %', title: 'Add or Subtract a Percentage',
+          desc: 'Quickly add VAT/tip or subtract a percentage from a base value.',
+          fields: [
+            { id: 'a', label: 'Base Value', val: '150', suffix: '' },
+            { id: 'b', label: 'Percentage (± %)', val: '18', suffix: '%' },
+          ],
+          compute: (a, b) => {
+            const delta = a * (b / 100);
+            return { main: fmtNum(a + delta, 2), raw: a + delta, sub: `Added: ${fmtNum(a + delta, 2)} (+${fmtNum(delta, 2)})  •  Subtracted: ${fmtNum(a - delta, 2)} (−${fmtNum(delta, 2)})`, formula: `${fmtNum(a)} × ${fmtNum(b)}% = ${fmtNum(delta, 2)}  |  +: ${fmtNum(a + delta, 2)}  |  −: ${fmtNum(a - delta, 2)}`, refBase: a };
+          }
+        },
+        {
+          id: 'reverse', short: 'Original Price', title: 'Reverse Discount (Find Original Price)',
+          desc: 'Know the sale price and discount %? Find the price before the sale.',
+          fields: [
+            { id: 'a', label: 'Final / Sale Price', val: '75', suffix: '' },
+            { id: 'b', label: 'Discount Applied (%)', val: '25', suffix: '%' },
+          ],
+          compute: (a, b) => {
+            if (b >= 100) return { main: '—', raw: 0, sub: 'Discount must be under 100%', formula: 'Cannot reverse a 100% discount', refBase: a };
+            const orig = a / (1 - b / 100);
+            return { main: fmtNum(orig, 2), raw: orig, sub: `Original was ${fmtNum(orig, 2)} (you saved ${fmtNum(orig - a, 2)})`, formula: `${fmtNum(a)} ÷ (1 − ${fmtNum(b)} ÷ 100) = ${fmtNum(orig, 2)}`, refBase: orig };
+          }
+        },
+        {
+          id: 'margin', short: 'Markup / Margin', title: 'Markup & Profit Margin',
+          desc: 'Calculate profit margin, markup %, and gross profit from cost & selling price.',
+          fields: [
+            { id: 'a', label: 'Cost Price', val: '40', suffix: '' },
+            { id: 'b', label: 'Selling Price', val: '60', suffix: '' },
+          ],
+          compute: (a, b) => {
+            const profit = b - a;
+            const markup = a !== 0 ? (profit / a) * 100 : 0;
+            const margin = b !== 0 ? (profit / b) * 100 : 0;
+            return { main: `${fmtNum(margin, 2)}% margin`, raw: profit, sub: `Profit: ${fmtNum(profit, 2)}  •  Markup: ${fmtNum(markup, 2)}%`, formula: `Margin = (${fmtNum(profit)} ÷ ${fmtNum(b)}) × 100  |  Markup = (${fmtNum(profit)} ÷ ${fmtNum(a)}) × 100`, refBase: b, tone: profit > 0 ? 'success' : profit < 0 ? 'error' : '' };
+          }
+        },
+      ];
+
+      function renderPctModePills() {
+        document.getElementById('pctModePills').innerHTML = PCT_MODES.map(m =>
+          `<button type="button" data-mode="${m.id}" class="mode-pill ${m.id === state.pctMode ? 'active' : ''}">${m.short}</button>`
+        ).join('');
+      }
+
+      function renderPctInputs() {
+        const mode = PCT_MODES.find(m => m.id === state.pctMode) || PCT_MODES[0];
+        document.getElementById('pctModeTitle').textContent = mode.title;
+        document.getElementById('pctModeDesc').textContent = mode.desc;
+        const wrap = document.getElementById('pctModeInputs');
+        wrap.innerHTML = mode.fields.map(f => `
+          <div class="field">
+            <label for="pctField-${f.id}">${f.label}</label>
+            <div class="input-wrap">
+              <input id="pctField-${f.id}" type="text" inputmode="decimal" value="${f.val}" placeholder="0" class="input pct-input tabular-nums ${f.suffix ? 'with-suffix' : ''}" />
+              ${f.suffix ? `<span class="suffix">${f.suffix}</span>` : ''}
+            </div>
+          </div>
+        `).join('');
+        wrap.querySelectorAll('.pct-input').forEach(inp => inp.addEventListener('input', calcPctMode));
+        calcPctMode();
+      }
+
+      function calcPctMode() {
+        const mode = PCT_MODES.find(m => m.id === state.pctMode) || PCT_MODES[0];
+        const a = parseNum(document.getElementById('pctField-a')?.value) || 0;
+        const b = parseNum(document.getElementById('pctField-b')?.value) || 0;
+        const out = mode.compute(a, b);
+        state.lastPctResult = Number.isFinite(out.raw) ? out.raw : 0;
+
+        const mainEl = document.getElementById('pctMainResult');
+        mainEl.textContent = out.main;
+        mainEl.className = `hero-num tabular-nums ${out.tone || ''}`;
+        document.getElementById('pctSecondaryResult').textContent = out.sub;
+        document.getElementById('pctFormulaText').textContent = out.formula;
+        state.lastPctOutputText = `${mode.title}: ${out.main} (${out.sub})`;
+
+        const base = Math.abs(Number(out.refBase) || 100);
+        document.getElementById('pctRefBaseLabel').textContent = `Based on ${fmtNum(base, 2)}`;
+        document.getElementById('pctRefGrid').innerHTML = [5, 10, 15, 20, 25, 50].map(p =>
+          `<div class="ref-tile"><div class="pct">${p}%</div><div class="val tabular-nums">${fmtNum((base * p) / 100, 2)}</div></div>`
+        ).join('');
+      }
+
+      function calcFX() {
+        const amtRaw = Math.max(0, parseNum(document.getElementById('fxAmount').value) || 0);
+        const discPct = Math.min(100, Math.max(0, parseNum(document.getElementById('fxDiscPct').value) || 0));
+        const customRate = parseNum(document.getElementById('fxCustomRate').value);
+        const from = state.fxFrom, to = state.fxTo;
+        const fromMeta = CURRENCY_MAP[from] || CURRENCY_MAP.TRY;
+
+        document.getElementById('fxFromSym').textContent = fromMeta.symbol.trim();
+        document.getElementById('customFromCode').textContent = from;
+        document.getElementById('customToCode').textContent = to;
+
+        const effectiveAmt = amtRaw * (1 - discPct / 100);
+        const usingCustom = Number.isFinite(customRate) && customRate > 0;
+        const unitRate = usingCustom ? customRate : convertAmount(1, from, to);
+        const converted = effectiveAmt * unitRate;
+        const invRate = unitRate > 0 ? 1 / unitRate : 0;
+
+        document.getElementById('fxModeBadge').textContent = usingCustom ? 'Custom Rate' : (state.rateStatus === 'live' ? 'Live Rate' : 'Saved Rate');
+        document.getElementById('fxResultDisplay').textContent = fmtMoney(converted, to);
+        const discNote = discPct > 0 ? ` (−${discPct}% → ${fmtMoney(effectiveAmt, from)})` : '';
+        document.getElementById('fxSubLine').textContent = `${fmtMoney(amtRaw, from)}${discNote} = ${fmtMoney(converted, to)}`;
+        document.getElementById('fxUnitRate').textContent = `1 ${from} = ${fmtRate(unitRate)} ${to}`;
+        document.getElementById('fxInvRate').textContent = `1 ${to} = ${fmtRate(invRate)} ${from}`;
+
+        const crossTargets = ['EUR', 'USD', 'TRY', 'GBP'].filter(c => c !== to && c !== from).slice(0, 2);
+        document.getElementById('fxCrossGrid').innerHTML = crossTargets.map(t => {
+          const meta = CURRENCY_MAP[t];
+          return `<div class="mini-tile"><div class="label">${meta.flag} ${t}</div><div class="val tabular-nums">${fmtMoney(convertAmount(effectiveAmt, from, t), t)}</div></div>`;
+        }).join('');
+
+        state.lastFxOutputText = `${fmtMoney(amtRaw, from)}${discNote} = ${fmtMoney(converted, to)} (1 ${from} = ${fmtRate(unitRate)} ${to})`;
+      }
+
+      function renderRatesTable() {
+        const query = (document.getElementById('fxTableSearch').value || '').trim().toLowerCase();
+        const body = document.getElementById('fxRatesTableBody');
+        const rows = CURRENCIES.filter(c => !query || c.code.toLowerCase().includes(query) || c.name.toLowerCase().includes(query));
+        body.innerHTML = rows.map(c => `
+          <tr data-code="${c.code}" class="fx-row">
+            <td><strong>${c.flag} ${c.code}</strong> <span class="hide-mobile" style="color:var(--muted);margin-left:4px">${c.name}</span></td>
+            <td class="num tabular-nums">${fmtRate(state.rates[c.code] || 1)}</td>
+            <td class="num tabular-nums">${fmtRate(convertAmount(1, 'USD', c.code))}</td>
+            <td class="num tabular-nums hide-mobile" style="color:var(--muted)">${fmtMoney(convertAmount(100, c.code, 'EUR'), 'EUR')}</td>
+          </tr>
+        `).join('');
+        body.querySelectorAll('.fx-row').forEach(tr => {
+          tr.addEventListener('click', () => {
+            const code = tr.dataset.code;
+            state.fxTo = code === state.fxFrom ? (code === 'EUR' ? 'USD' : 'EUR') : code;
+            document.getElementById('fxTo').value = state.fxTo;
+            savePrefs();
+            calcFX();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Target currency set to ${state.fxTo}`);
+          });
+        });
+      }
+
+      function addHistoryItem(type, title, detail, eurFinal = 0, eurSaved = 0) {
+        historyItems.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          type, title, detail,
+          eurFinal: Number.isFinite(eurFinal) ? eurFinal : 0,
+          eurSaved: Number.isFinite(eurSaved) ? eurSaved : 0,
+          ts: new Date().toISOString(),
+        });
+        if (historyItems.length > 30) historyItems = historyItems.slice(0, 30);
+        saveJSON(STORAGE_KEYS.history, historyItems);
+        renderHistory();
+        showToast('Saved to log');
+      }
+
+      function renderHistory() {
+        document.getElementById('historyCountBadge').textContent = historyItems.length;
+        const discItems = historyItems.filter(i => i.type === 'Discount');
+        const totalEurFinal = discItems.reduce((s, i) => s + (i.eurFinal || 0), 0);
+        const totalEurSaved = discItems.reduce((s, i) => s + (i.eurSaved || 0), 0);
+        document.getElementById('historySummaryInline').textContent = discItems.length
+          ? `Logged spend: ≈ ${fmtMoney(totalEurFinal, 'EUR')} (saved ${fmtMoney(totalEurSaved, 'EUR')})`
+          : '';
+
+        const list = document.getElementById('historyList');
+        const footer = document.getElementById('historyFooter');
+        if (!historyItems.length) {
+          list.innerHTML = `<div style="padding:20px;text-align:center;font-size:12px;color:var(--muted)">No saved calculations yet. Tap "+ Save to Log" on any result to keep track while shopping.</div>`;
+          footer.classList.add('hidden');
+          return;
+        }
+        list.innerHTML = historyItems.map(item => `
+          <div class="history-item">
+            <div style="min-width:0">
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="badge">${item.type}</span>
+                <strong class="tabular-nums">${item.title}</strong>
+              </div>
+              <div class="tabular-nums" style="color:var(--muted);margin-top:3px">${item.detail}</div>
+            </div>
+            <button type="button" data-del="${item.id}" class="del-btn" aria-label="Remove">&times;</button>
+          </div>
+        `).join('');
+        list.querySelectorAll('.del-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            historyItems = historyItems.filter(i => i.id !== btn.dataset.del);
+            saveJSON(STORAGE_KEYS.history, historyItems);
+            renderHistory();
+          });
+        });
+        document.getElementById('historyTotalsText').textContent = discItems.length
+          ? `Discounts total: ≈ ${fmtMoney(totalEurFinal, 'EUR')}  •  Saved ≈ ${fmtMoney(totalEurSaved, 'EUR')}`
+          : `${historyItems.length} item(s) saved`;
+        footer.classList.remove('hidden');
+      }
+
+      function recalcAll() {
+        calcDiscount();
+        calcPctMode();
+        calcFX();
+        if (state.activeTab === 'currency') renderRatesTable();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+        document.getElementById('refreshRatesBtn').addEventListener('click', () => refreshLiveRates(true));
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          currentTheme = currentTheme === 'auto' ? 'dark' : currentTheme === 'dark' ? 'light' : 'auto';
+          saveJSON(STORAGE_KEYS.theme, currentTheme);
+          applyTheme(currentTheme);
+          showToast(`Theme: ${currentTheme}`);
+        });
+
+        ['discPrice', 'discPct', 'discExtraPct', 'discTaxPct', 'discQty'].forEach(id => document.getElementById(id).addEventListener('input', calcDiscount));
+        document.getElementById('discCurrency').addEventListener('change', (e) => { state.discCurrency = e.target.value; savePrefs(); calcDiscount(); });
+        document.getElementById('discQuickChips').addEventListener('click', (e) => {
+          const btn = e.target.closest('.disc-chip');
+          if (!btn) return;
+          document.getElementById('discPct').value = btn.dataset.pct;
+          calcDiscount();
+        });
+        document.getElementById('qtyDecBtn').addEventListener('click', () => {
+          const el = document.getElementById('discQty');
+          el.value = Math.max(1, Math.floor(parseNum(el.value) || 1) - 1);
+          calcDiscount();
+        });
+        document.getElementById('qtyIncBtn').addEventListener('click', () => {
+          const el = document.getElementById('discQty');
+          el.value = Math.max(1, Math.floor(parseNum(el.value) || 1)) + 1;
+          calcDiscount();
+        });
+        document.getElementById('discountClearBtn').addEventListener('click', () => {
+          document.getElementById('discPrice').value = '';
+          document.getElementById('discPct').value = '0';
+          document.getElementById('discExtraPct').value = '0';
+          document.getElementById('discTaxPct').value = '0';
+          document.getElementById('discQty').value = '1';
+          calcDiscount();
+        });
+        document.getElementById('sendDiscToFxBtn').addEventListener('click', () => {
+          state.fxFrom = state.discCurrency;
+          state.fxTo = state.discCurrency === 'EUR' ? 'USD' : 'EUR';
+          document.getElementById('fxFrom').value = state.fxFrom;
+          document.getElementById('fxTo').value = state.fxTo;
+          document.getElementById('fxAmount').value = state.lastDiscFinal.toFixed(2);
+          document.getElementById('fxDiscPct').value = '0';
+          savePrefs();
+          calcFX();
+          switchTab('currency');
+        });
+        document.getElementById('copyDiscResultBtn').addEventListener('click', () => copyText(state.lastDiscOutputText));
+        document.getElementById('saveDiscHistoryBtn').addEventListener('click', () => {
+          const price = Math.max(0, parseNum(document.getElementById('discPrice').value) || 0);
+          const pct = Math.min(100, Math.max(0, parseNum(document.getElementById('discPct').value) || 0));
+          const extraPct = Math.min(100, Math.max(0, parseNum(document.getElementById('discExtraPct').value) || 0));
+          const qty = Math.max(1, Math.floor(parseNum(document.getElementById('discQty').value) || 1));
+          const origSub = price * qty;
+          const savedTotal = origSub - origSub * (1 - pct / 100) * (1 - extraPct / 100);
+          addHistoryItem(
+            'Discount',
+            fmtMoney(state.lastDiscFinal, state.discCurrency),
+            `${fmtMoney(origSub, state.discCurrency)} with ${pct}%${extraPct > 0 ? ' +' + extraPct + '%' : ''} off (saved ${fmtMoney(savedTotal, state.discCurrency)})`,
+            convertAmount(state.lastDiscFinal, state.discCurrency, 'EUR'),
+            convertAmount(savedTotal, state.discCurrency, 'EUR')
+          );
+        });
+
+        document.getElementById('pctModePills').addEventListener('click', (e) => {
+          const btn = e.target.closest('.mode-pill');
+          if (!btn) return;
+          state.pctMode = btn.dataset.mode;
+          renderPctModePills();
+          renderPctInputs();
+        });
+        document.getElementById('copyPctResultBtn').addEventListener('click', () => copyText(state.lastPctOutputText));
+        document.getElementById('sendPctToFxBtn').addEventListener('click', () => {
+          document.getElementById('fxAmount').value = Math.abs(state.lastPctResult).toFixed(2);
+          calcFX();
+          switchTab('currency');
+        });
+        document.getElementById('savePctHistoryBtn').addEventListener('click', () => {
+          const mode = PCT_MODES.find(m => m.id === state.pctMode);
+          addHistoryItem(mode.short, document.getElementById('pctMainResult').textContent, document.getElementById('pctSecondaryResult').textContent);
+        });
+
+        ['fxAmount', 'fxDiscPct', 'fxCustomRate'].forEach(id => document.getElementById(id).addEventListener('input', calcFX));
+        document.getElementById('fxFrom').addEventListener('change', (e) => { state.fxFrom = e.target.value; savePrefs(); calcFX(); });
+        document.getElementById('fxTo').addEventListener('change', (e) => { state.fxTo = e.target.value; savePrefs(); calcFX(); });
+        document.getElementById('fxSwapBtn').addEventListener('click', () => {
+          [state.fxFrom, state.fxTo] = [state.fxTo, state.fxFrom];
+          document.getElementById('fxFrom').value = state.fxFrom;
+          document.getElementById('fxTo').value = state.fxTo;
+          document.getElementById('fxCustomRate').value = '';
+          const icon = document.getElementById('fxSwapIcon');
+          icon.classList.remove('swap-flip'); void icon.offsetWidth; icon.classList.add('swap-flip');
+          savePrefs();
+          calcFX();
+        });
+        document.querySelectorAll('.fx-quick-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.target;
+            if (state.fxFrom === target) {
+              state.fxFrom = state.fxTo;
+              document.getElementById('fxFrom').value = state.fxFrom;
+            }
+            state.fxTo = target;
+            document.getElementById('fxTo').value = target;
+            document.getElementById('fxCustomRate').value = '';
+            savePrefs();
+            calcFX();
+          });
+        });
+        document.querySelectorAll('.fx-amt-chip').forEach(btn => btn.addEventListener('click', () => { document.getElementById('fxAmount').value = btn.dataset.amt; calcFX(); }));
+        document.getElementById('fxClearCustomBtn').addEventListener('click', () => { document.getElementById('fxCustomRate').value = ''; calcFX(); });
+        document.getElementById('fxTableSearch').addEventListener('input', renderRatesTable);
+        document.getElementById('copyFxResultBtn').addEventListener('click', () => copyText(state.lastFxOutputText));
+        document.getElementById('saveFxHistoryBtn').addEventListener('click', () => addHistoryItem('FX', document.getElementById('fxResultDisplay').textContent, document.getElementById('fxSubLine').textContent));
+
+        document.getElementById('historyToggleBtn').addEventListener('click', () => {
+          state.historyOpen = !state.historyOpen;
+          document.getElementById('historyDrawer').classList.toggle('hidden', !state.historyOpen);
+          document.getElementById('historyChevron').style.transform = state.historyOpen ? 'rotate(180deg)' : '';
+        });
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+          historyItems = [];
+          saveJSON(STORAGE_KEYS.history, historyItems);
+          renderHistory();
+          showToast('History cleared');
+        });
+
+        window.addEventListener('online', () => refreshLiveRates(false));
+        window.addEventListener('offline', () => {
+          state.rateStatus = loadJSON(STORAGE_KEYS.rates, null) ? 'offline' : 'snapshot';
+          updateRateStatusUI('Offline detected — using last saved rates.');
+        });
+      }
+
+      // Register Service Worker for full offline PWA support
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      populateSelects();
+      renderQuickChips();
+      renderPctModePills();
+      renderPctInputs();
+      updateRateStatusUI();
+      recalcAll();
+      renderRatesTable();
+      renderHistory();
+      bindEvents();
+      refreshLiveRates(false);
+    })();
+  </script>
+</body>
+</html>
