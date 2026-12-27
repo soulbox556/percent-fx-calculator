@@ -1,4 +1,4 @@
-const CACHE_NAME = 'percent-fx-v1';
+const CACHE_NAME = 'percent-fx-v2';
 const ASSETS = [
   './',
   './index.html',
