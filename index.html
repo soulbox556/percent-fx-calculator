@@ -294,16 +294,16 @@
     .input.sm.with-suffix { padding-right: 24px; }
     .select { font-size: 14px; font-weight: 600; cursor: pointer; }
     .price-row { display: flex; gap: 8px; }
-    .price-row .select { width: 112px; flex-shrink: 0; }
+    .price-row .select { width: 128px; flex-shrink: 0; }
 
     /* Quick chips */
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .chip {
       border: none;
       background: var(--secondary);
       color: var(--secondary-fg);
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 6px 9px;
       font-size: 12px; font-weight: 600;
       cursor: pointer;
       transition: opacity 0.14s, background 0.14s, color 0.14s;
@@ -562,8 +562,8 @@
           </svg>
           <span class="hide-mobile">Update</span>
         </button>
-        <button id="themeToggleBtn" type="button" class="pill pill-btn" title="Switch light / dark theme" aria-label="Toggle theme">
-          <span id="themeIcon">◐</span>
+        <button id="themeToggleBtn" type="button" class="pill pill-btn" title="Switch light / dark theme" aria-label="Toggle theme" style="padding:6px 8px">
+          <span id="themeIcon" style="display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px"></span>
         </button>
       </div>
     </header>
@@ -1088,15 +1088,20 @@
       }
 
       // Theme toggle
+      const THEME_SVGS = {
+        auto: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>',
+        dark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+        light: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>',
+      };
       function applyTheme(mode) {
         const root = document.documentElement;
         const icon = document.getElementById('themeIcon');
         if (mode === 'light' || mode === 'dark') {
           root.setAttribute('data-theme', mode);
-          icon.textContent = mode === 'dark' ? '☾' : '☀';
+          icon.innerHTML = THEME_SVGS[mode];
         } else {
           root.removeAttribute('data-theme');
-          icon.textContent = '◐';
+          icon.innerHTML = THEME_SVGS.auto;
         }
       }
       let currentTheme = loadJSON(STORAGE_KEYS.theme, 'auto');
@@ -1240,17 +1245,21 @@
         if (customNotice) document.getElementById('fxNoticeMsg').textContent = customNotice;
       }
 
-      function buildCurrencyOptionsHTML() {
+      function buildCurrencyOptionsHTML(compact = false) {
         const popular = CURRENCIES.filter(c => c.popular);
         const others = CURRENCIES.filter(c => !c.popular);
-        const opt = c => `<option value="${c.code}">${c.flag} ${c.code} — ${c.name}</option>`;
+        const opt = c => compact
+          ? `<option value="${c.code}">${c.flag} ${c.code}</option>`
+          : `<option value="${c.code}">${c.flag} ${c.code} — ${c.name}</option>`;
         return `<optgroup label="Popular &amp; Regional">${popular.map(opt).join('')}</optgroup>` +
                `<optgroup label="More Currencies">${others.map(opt).join('')}</optgroup>`;
       }
 
       function populateSelects() {
-        const html = buildCurrencyOptionsHTML();
-        ['discCurrency', 'fxFrom', 'fxTo'].forEach(id => document.getElementById(id).innerHTML = html);
+        const fullHtml = buildCurrencyOptionsHTML(false);
+        const compactHtml = buildCurrencyOptionsHTML(true);
+        document.getElementById('discCurrency').innerHTML = compactHtml;
+        ['fxFrom', 'fxTo'].forEach(id => document.getElementById(id).innerHTML = fullHtml);
         document.getElementById('discCurrency').value = state.discCurrency;
         document.getElementById('fxFrom').value = state.fxFrom;
         document.getElementById('fxTo').value = state.fxTo;
